@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/felishangeline/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/felishangeline/myportofolio_mobile/actions/workflows/main.yaml)
 
-Aplikasi mobile portofolio pribadi yang dibuat dengan Flutter sebagai bagian dari mata kuliah Pemrograman Berbasis Platform (CSGE602022). Halaman utama menampilkan identitas pemilik dan menu untuk melihat serta menambah proyek dan edukasi.
+Aplikasi mobile portofolio pribadi yang dibuat dengan Flutter sebagai bagian dari mata kuliah Pemrograman Berbasis Platform (CSGE602022). Halaman utama menampilkan identitas pemilik dan menu untuk melihat serta menambah proyek dan pengalaman.
 
 ## Menjalankan aplikasi
 
@@ -14,9 +14,9 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-`API_BASE_URL` adalah origin backend Django, tanpa akhiran `/api/v1`. Untuk emulator Android, `10.0.2.2` mengarah ke localhost komputer host; untuk perangkat fisik, ganti dengan alamat IP komputer pada jaringan yang sama. Pastikan backend Django berjalan dan endpoint `/api/v1/projects/`, `/api/v1/educations/`, serta endpoint token tersedia. URL produksi dapat diberikan dengan `--dart-define=API_BASE_URL=https://your-backend.example.com`.
+`API_BASE_URL` adalah origin backend Django, tanpa akhiran `/api/v1`. Untuk emulator Android, `10.0.2.2` mengarah ke localhost komputer host; untuk perangkat fisik, ganti dengan alamat IP komputer pada jaringan yang sama. Jalankan backend Django terlebih dahulu di terminal lain dengan `python manage.py runserver` dari folder backend. Pastikan endpoint `/api/v1/projects/`, `/api/v1/experiences/`, serta endpoint token tersedia. URL produksi dapat diberikan dengan `--dart-define=API_BASE_URL=https://your-backend.example.com`.
 
-Daftar proyek dan edukasi dapat dibaca tanpa login. Penambahan proyek dan edukasi memerlukan login; aplikasi meminta token DRF lalu mengirimkannya sebagai `Authorization: Token <key>`. Ketika server mengembalikan HTTP 401, sesi lokal dibersihkan dan pengguna diminta login kembali. Untuk logout, aplikasi juga menghapus token lokal.
+Daftar proyek dan pengalaman dapat dibaca tanpa login. Penambahan proyek dan pengalaman memerlukan login; aplikasi meminta token DRF lalu mengirimkannya sebagai `Authorization: Token <key>`. Ketika server mengembalikan HTTP 401, sesi lokal dibersihkan dan pengguna diminta login kembali. Untuk logout, aplikasi juga menghapus token lokal.
 
 Untuk memeriksa kualitas kode:
 
@@ -60,13 +60,13 @@ Workflow GitHub Actions pada `.github/workflows/main.yaml` menjalankan workflow 
 
 ## Pengungkapan penggunaan AI
 
-OpenAI Codex digunakan untuk membantu membaca checklist tugas, menyusun model JSON dan integrasi API edukasi, menghubungkan halaman daftar/detail dengan navigasi, dan menyusun draf jawaban reflektif serta instruksi setup. Prompt berfokus pada memenuhi checklist PDF dengan mengikuti struktur dan pola `ApiClient`, `AuthState`, serta form yang sudah ada. Saya meninjau dan merapikan hasilnya, menjalankan code generation, format, serta analyzer. Karena backend Django tidak tersedia di folder ini, kecocokan endpoint dan serializer edukasi tetap perlu diverifikasi terhadap backend yang dideploy.
+OpenAI Codex digunakan untuk membantu membaca checklist tugas, menyusun model JSON dan integrasi API pengalaman, menghubungkan halaman daftar/detail dengan navigasi, dan menyusun draf jawaban reflektif serta instruksi setup. Prompt berfokus pada memenuhi checklist PDF dengan mengikuti struktur dan pola `ApiClient`, `AuthState`, serta form yang sudah ada. Saya meninjau dan merapikan hasilnya, menjalankan code generation, format, serta analyzer. Karena backend Django tidak tersedia di folder ini, endpoint pengalaman mengikuti serializer DRF lokal; URL backend yang digunakan saat run tetap perlu diarahkan ke server yang aktif.
 
 ### Assignment 9
 
 1. **Mengapa menggunakan `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)`?**
 
-   Model Dart memakai nama yang mudah dibaca seperti `startYear`, sedangkan serializer DRF umumnya mengirim dan menerima `start_year`. `FieldRename.snake` menerjemahkan nama tersebut secara konsisten ketika encode dan decode sehingga tidak perlu membangun `Map<String, dynamic>` manual di setiap request. `id` berasal dari server, jadi `includeToJson: false` mencegah ID dikirim kembali saat membuat entri. Nilai default untuk field opsional mencegah parsing gagal saat backend tidak menyertakan nilai kosong. Pendekatan ini juga membantu menangkap ketidaksesuaian tipe atau nama field lebih awal daripada map dinamis.
+   Model Dart memakai nama yang mudah dibaca seperti `startedAt`, sedangkan serializer DRF umumnya mengirim dan menerima `started_at`. `FieldRename.snake` menerjemahkan nama tersebut secara konsisten ketika encode dan decode sehingga tidak perlu membangun `Map<String, dynamic>` manual di setiap request. `id` berasal dari server, jadi `includeToJson: false` mencegah ID dikirim kembali saat membuat entri. Nilai default untuk field opsional mencegah parsing gagal saat backend tidak menyertakan nilai kosong. Pendekatan ini juga membantu menangkap ketidaksesuaian tipe atau nama field lebih awal daripada map dinamis.
 
 2. **Mengapa `Future` untuk `FutureBuilder` diinisialisasi di `initState()` dan `ApiClient` melempar `ApiException`?**
 
@@ -79,5 +79,3 @@ OpenAI Codex digunakan untuk membantu membaca checklist tugas, menyusun model JS
 4. **Apa peran job `build` dan `build_apk` dalam pipeline CI?**
 
    Job `build` memakai `very_good_workflows` untuk menyiapkan Flutter, mengambil dependency, menjalankan pemeriksaan kualitas dan test, serta membuat file generated sebelum validasi. Job `build_apk` berjalan setelah job itu berhasil; ia mengambil source, menyiapkan Flutter dan dependency, menjalankan code generation, lalu mengompilasi APK release. Langkah upload menyimpan APK sebagai artifact yang dapat diunduh dari GitHub Actions. File `*.g.dart` diabaikan Git agar hasil code generation tidak memenuhi riwayat source, tetapi tetap dibuat ulang di CI agar analyzer dan build memakai kode generated yang segar.
-
-**Catatan konfigurasi backend:** model edukasi di aplikasi mengasumsikan serializer endpoint `/api/v1/educations/` memakai field `institution`, `program`, `start_year`, dan `end_year`, sesuai field pada formulir Assignment 8. Cocokkan nama dan tipe ini dengan serializer backend sebelum demo end-to-end.

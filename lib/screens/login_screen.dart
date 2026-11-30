@@ -25,8 +25,20 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pop(context, true);
     } on ApiException catch (error) {
       if (!mounted) return;
+      final message = (error.statusCode == 400 || error.statusCode == 401)
+          ? 'Username atau password salah.'
+          : 'Login gagal (HTTP ${error.statusCode}).';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } catch (_) {
+      if (!mounted) return;
+      final baseUrl = context.read<ApiClient>().baseUrl;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login gagal (HTTP ${error.statusCode}).')),
+        SnackBar(
+          content: Text(
+            'Tidak dapat terhubung ke server ($baseUrl). Pastikan backend berjalan.',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);

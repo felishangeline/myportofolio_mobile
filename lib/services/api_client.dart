@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
-import 'package:myportofolio_mobile/models/education.dart';
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -15,8 +15,9 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient({http.Client? client, this.baseUrl = apiBaseUrl})
-    : _client = client ?? http.Client();
+  ApiClient({http.Client? client, String? baseUrl})
+    : _client = client ?? http.Client(),
+      baseUrl = baseUrl ?? apiBaseUrl;
 
   final http.Client _client;
   final String baseUrl;
@@ -29,10 +30,10 @@ class ApiClient {
         .toList();
   }
 
-  Future<List<Education>> getEducations() async {
-    final decoded = await _getList('/educations/');
+  Future<List<Experience>> getExperiences() async {
+    final decoded = await _getList('/experiences/');
     return decoded
-        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
@@ -70,21 +71,21 @@ class ApiClient {
     return Project.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
-  Future<Education> createEducation(
-    Education education, {
+  Future<Experience> createExperience(
+    Experience experience, {
     required String token,
   }) async {
     final response = await _client.post(
-      _uri('/api/v1/educations/'),
+      _uri('/api/v1/experiences/'),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
         'Authorization': 'Token $token',
       },
-      body: jsonEncode(education.toJson()),
+      body: jsonEncode(experience.toJson()),
     );
     _ensureSuccess(response);
-    return Education.fromJson(
+    return Experience.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
     );
   }

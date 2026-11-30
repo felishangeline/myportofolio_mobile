@@ -6,36 +6,79 @@ class ProjectDetailScreen extends StatelessWidget {
   final Project project;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(project.title)),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (project.projectImageUrl.isNotEmpty) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(
-              project.projectImageUrl,
-              height: 220,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(project.title)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (project.projectImageUrl.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                project.projectImageUrl,
+                height: 220,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
+            const SizedBox(height: 16),
+          ],
+          _ProjectDetailSection(label: 'Title', value: project.title),
+          _ProjectDetailSection(label: 'Tech stack', value: project.techStack),
+          _ProjectDetailSection(
+            label: 'Description',
+            value: project.description,
           ),
-          const SizedBox(height: 16),
+          if (project.projectUrl.isNotEmpty)
+            _ProjectDetailSection(
+              label: 'Project URL',
+              value: project.projectUrl,
+              valueColor: colorScheme.primary,
+            ),
         ],
-        Text(project.title, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        Text('Tech stack', style: Theme.of(context).textTheme.titleMedium),
-        Text(project.techStack),
-        const SizedBox(height: 12),
-        Text('Description', style: Theme.of(context).textTheme.titleMedium),
-        Text(project.description),
-        if (project.projectUrl.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text('Project URL', style: Theme.of(context).textTheme.titleMedium),
-          SelectableText(project.projectUrl),
-        ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
+}
+
+class _ProjectDetailSection extends StatelessWidget {
+  const _ProjectDetailSection({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            SelectableText(
+              value,
+              style: valueColor != null ? TextStyle(color: valueColor) : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

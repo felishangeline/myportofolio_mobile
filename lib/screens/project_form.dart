@@ -87,12 +87,25 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         await context.read<AuthState>().logout();
         if (mounted) await ensureLoggedIn(context);
       } else {
+        final detail = error.message.trim();
+        final suffix = detail.isEmpty ? '' : ': $detail';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Gagal menyimpan proyek (HTTP ${error.statusCode}).'),
+            content: Text(
+              'Gagal menyimpan proyek (HTTP ${error.statusCode})$suffix',
+            ),
           ),
         );
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tidak dapat terhubung ke server. Periksa koneksi dan URL API.',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

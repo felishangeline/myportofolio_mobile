@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/screens/project_detail_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/widgets/empty_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
 
@@ -37,56 +38,51 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Gagal memuat proyek: ${snapshot.error}'),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: _reload,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Coba lagi'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        final projects = snapshot.data ?? const <Project>[];
+        final projects = snapshot.hasError
+            ? const <Project>[]
+            : (snapshot.data ?? const <Project>[]);
         if (projects.isEmpty) {
-          return RefreshIndicator(
+          return EmptyStateView(
+            icon: Icons.folder_off_outlined,
+            title: 'Koleksi proyek kosong',
             onRefresh: _reload,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: const [
-                SizedBox(height: 240),
-                Center(child: Text('Belum ada proyek.')),
-              ],
-            ),
           );
         }
+        final colorScheme = Theme.of(context).colorScheme;
         return RefreshIndicator(
           onRefresh: _reload,
-          child: ListView.builder(
+          child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
             itemCount: projects.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final project = projects[index];
               return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 child: ListTile(
-                  title: Text(project.title),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  leading: CircleAvatar(
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.primary,
+                    child: const Icon(Icons.folder_outlined),
+                  ),
+                  title: Text(
+                    project.title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(
                     '${project.techStack}\n${project.description}',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                   isThreeLine: true,
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: colorScheme.primary,
+                  ),
                   onTap: () => Navigator.push<void>(
                     context,
                     MaterialPageRoute<void>(

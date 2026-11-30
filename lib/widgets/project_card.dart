@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:myportofolio_mobile/screens/education_form.dart';
-import 'package:myportofolio_mobile/screens/education_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
@@ -21,6 +21,15 @@ class ItemCard extends StatelessWidget {
 
   const ItemCard(this.item, {super.key});
 
+  Future<void> _openProtectedPage(BuildContext context, Widget page) async {
+    final loggedIn = await ensureLoggedIn(context);
+    if (!loggedIn || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (context) => page),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final foregroundColor =
@@ -28,20 +37,20 @@ class ItemCard extends StatelessWidget {
         ? Colors.white
         : Colors.brown.shade900;
 
+    final borderColor =
+        ThemeData.estimateBrightnessForColor(item.color) == Brightness.dark
+        ? Colors.transparent
+        : Theme.of(context).colorScheme.outlineVariant;
+
     return Material(
       color: item.color,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: borderColor),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text('Kamu telah menekan tombol ${item.name}!'),
-              ),
-            );
-
           if (item.name == 'Lihat Proyek') {
             Navigator.push(
               context,
@@ -50,15 +59,7 @@ class ItemCard extends StatelessWidget {
               ),
             );
           } else if (item.name == 'Tambah Proyek') {
-            ensureLoggedIn(context).then((loggedIn) {
-              if (!loggedIn || !context.mounted) return;
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => const ProjectFormPage(),
-                ),
-              );
-            });
+            _openProtectedPage(context, const ProjectFormPage());
           } else if (item.name == 'Logout' &&
               context.read<AuthState>().isLoggedIn) {
             context.read<AuthState>().logout();
@@ -67,18 +68,13 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
             );
-          } else if (item.name == 'Tambah Edukasi') {
+          } else if (item.name == 'Tambah Pengalaman') {
+            _openProtectedPage(context, const ExperienceFormPage());
+          } else if (item.name == 'Lihat Pengalaman') {
             Navigator.push(
               context,
               MaterialPageRoute<void>(
-                builder: (context) => const EducationFormPage(),
-              ),
-            );
-          } else if (item.name == 'Lihat Edukasi') {
-            Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (context) => const EducationListScreen(),
+                builder: (context) => const ExperienceListScreen(),
               ),
             );
           }

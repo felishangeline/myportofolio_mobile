@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:myportofolio_mobile/models/json_helpers.dart';
 
 part 'project.g.dart';
 
@@ -13,7 +14,7 @@ class Project {
     this.projectImageUrl = '',
   });
 
-  @JsonKey(includeToJson: false)
+  @JsonKey(includeToJson: false, fromJson: idFromJson)
   final String? id;
   final String title;
   final String description;

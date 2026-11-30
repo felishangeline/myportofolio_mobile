@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:myportofolio_mobile/screens/education_form.dart';
-import 'package:myportofolio_mobile/screens/education_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
@@ -11,15 +11,33 @@ import 'package:provider/provider.dart';
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
 
+  Future<void> _openProtectedPage(BuildContext context, Widget page) async {
+    Navigator.pop(context);
+    if (!await ensureLoggedIn(context) || !context.mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (context) => page),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final colorScheme = Theme.of(context).colorScheme;
+    final iconColor = colorScheme.primary;
     return Drawer(
       child: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.indigo),
-            child: Column(
+          DrawerHeader(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [colorScheme.primary, colorScheme.secondary],
+              ),
+            ),
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -31,6 +49,7 @@ class LeftDrawer extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                SizedBox(height: 4),
                 Text(
                   'Menu navigasi aplikasi',
                   style: TextStyle(color: Colors.white70),
@@ -39,12 +58,13 @@ class LeftDrawer extends StatelessWidget {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.home_outlined),
+            leading: Icon(Icons.home_outlined, color: iconColor),
             title: const Text('Home'),
             onTap: () => Navigator.popUntil(context, (route) => route.isFirst),
           ),
+          const Divider(indent: 16, endIndent: 16),
           ListTile(
-            leading: const Icon(Icons.folder_open),
+            leading: Icon(Icons.folder_open, color: iconColor),
             title: const Text('Lihat Proyek'),
             onTap: () {
               Navigator.pop(context);
@@ -57,48 +77,34 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.add_circle_outline),
+            leading: Icon(Icons.add_circle_outline, color: iconColor),
             title: const Text('Tambah Proyek'),
-            onTap: () async {
-              Navigator.pop(context);
-              if (!await ensureLoggedIn(context) || !context.mounted) return;
-              await Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => const ProjectFormPage(),
-                ),
-              );
-            },
+            onTap: () => _openProtectedPage(context, const ProjectFormPage()),
           ),
+          const Divider(indent: 16, endIndent: 16),
           ListTile(
-            leading: const Icon(Icons.school),
-            title: const Text('Lihat Edukasi'),
+            leading: Icon(Icons.work_history_outlined, color: iconColor),
+            title: const Text('Lihat Pengalaman'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (_) => const EducationListScreen(),
+                  builder: (_) => const ExperienceListScreen(),
                 ),
               );
             },
           ),
           ListTile(
-            leading: const Icon(Icons.school_outlined),
-            title: const Text('Tambah Edukasi'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) => const EducationFormPage(),
-                ),
-              );
-            },
+            leading: Icon(Icons.work_outline, color: iconColor),
+            title: const Text('Tambah Pengalaman'),
+            onTap: () =>
+                _openProtectedPage(context, const ExperienceFormPage()),
           ),
+          const Divider(indent: 16, endIndent: 16),
           if (!isLoggedIn)
             ListTile(
-              leading: const Icon(Icons.login),
+              leading: Icon(Icons.login, color: iconColor),
               title: const Text('Login'),
               onTap: () {
                 Navigator.pop(context);
@@ -110,15 +116,11 @@ class LeftDrawer extends StatelessWidget {
             ),
           if (isLoggedIn)
             ListTile(
-              leading: const Icon(Icons.logout),
+              leading: Icon(Icons.logout, color: iconColor),
               title: const Text('Logout'),
               onTap: () async {
                 Navigator.pop(context);
                 await context.read<AuthState>().logout();
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Kamu sudah logout.')),
-                );
               },
             ),
         ],
