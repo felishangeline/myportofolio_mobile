@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/main.dart';
 
 void main() {
-  testWidgets('Edukasi card validates fields and shows the submitted summary', (
+  testWidgets('Edukasi form validates fields and requires authentication', (
     tester,
   ) async {
     await tester.pumpWidget(const MyApp());
@@ -41,15 +41,7 @@ void main() {
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ringkasan Edukasi'), findsOneWidget);
-    expect(find.text('Institusi: Universitas Indonesia'), findsOneWidget);
-    expect(find.text('Program/Gelar: Ilmu Komputer'), findsOneWidget);
-    expect(find.text('Tahun Mulai: 2024'), findsOneWidget);
-    expect(find.text('Tahun Selesai: 2025'), findsOneWidget);
-
-    await tester.tap(find.text('Tutup'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tambah Edukasi'), findsOneWidget);
+    expect(find.text('Username'), findsOneWidget);
   });
 
   testWidgets('drawer opens Edukasi and Home returns to the main page', (

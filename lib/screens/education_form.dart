@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/models/education.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class EducationFormPage extends StatefulWidget {
   const EducationFormPage({super.key});
@@ -14,6 +19,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
   final _programController = TextEditingController();
   final _startYearController = TextEditingController();
   final _endYearController = TextEditingController();
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -57,38 +63,57 @@ class _EducationFormPageState extends State<EducationFormPage> {
     return null;
   }
 
-  void _showEducationSummary() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final loggedIn = await ensureLoggedIn(context);
+    if (!mounted || !loggedIn) return;
+    final token = context.read<AuthState>().token;
+    if (token == null) return;
+    setState(() => _saving = true);
 
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Ringkasan Edukasi'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Institusi: ${_institutionController.text.trim()}'),
-              const SizedBox(height: 8),
-              Text('Program/Gelar: ${_programController.text.trim()}'),
-              const SizedBox(height: 8),
-              Text('Tahun Mulai: ${_startYearController.text.trim()}'),
-              const SizedBox(height: 8),
-              Text(
-                'Tahun Selesai: ${_endYearController.text.trim().isEmpty ? 'Masih berlangsung' : _endYearController.text.trim()}',
-              ),
-            ],
+    try {
+      await context.read<ApiClient>().createEducation(
+        Education(
+          institution: _institutionController.text.trim(),
+          program: _programController.text.trim(),
+          startYear: int.parse(_startYearController.text.trim()),
+          endYear: _endYearController.text.trim().isEmpty
+              ? null
+              : int.parse(_endYearController.text.trim()),
+        ),
+        token: token,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Edukasi berhasil disimpan.')),
+      );
+      Navigator.pop(context, true);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      if (error.statusCode == 401) {
+        await context.read<AuthState>().logout();
+        if (mounted) await ensureLoggedIn(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal menyimpan edukasi (HTTP ${error.statusCode}).',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tidak dapat terhubung ke server. Periksa koneksi dan URL API.',
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -146,9 +171,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
-                  onPressed: _showEducationSummary,
+                  onPressed: _saving ? null : _submit,
                   icon: const Icon(Icons.save_outlined),
-                  label: const Text('Simpan'),
+                  label: Text(_saving ? 'Menyimpan...' : 'Simpan'),
                 ),
               ],
             ),

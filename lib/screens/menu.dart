@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/project_card.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -26,6 +26,7 @@ class MyHomePage extends StatelessWidget {
         Icons.school_outlined,
         Color(0xFFA47551),
       ),
+      const ItemHomepage('Lihat Edukasi', Icons.school, Color(0xFFD8C3A5)),
       if (isLoggedIn)
         const ItemHomepage('Logout', Icons.logout, Color(0xFF6F4E37))
       else

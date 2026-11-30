@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/education.dart';
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -22,15 +23,34 @@ class ApiClient {
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   Future<List<Project>> getProjects() async {
-    final response = await _client.get(
-      _uri('/api/v1/projects/'),
-      headers: const {'Accept': 'application/json'},
-    );
-    _ensureSuccess(response);
-    final decoded = jsonDecode(response.body) as List<dynamic>;
+    final decoded = await _getList('/projects/');
     return decoded
         .map((item) => Project.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<Education>> getEducations() async {
+    final decoded = await _getList('/educations/');
+    return decoded
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<List<dynamic>> _getList(String section) async {
+    final response = await _client.get(
+      _uri('/api/v1$section'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+    final body = jsonDecode(response.body);
+    // Support both a plain DRF list and its common paginated envelope.
+    final items = body is List
+        ? body
+        : (body as Map<String, dynamic>)['results'];
+    if (items is! List) {
+      throw const FormatException('Respons daftar API bukan sebuah list.');
+    }
+    return items;
   }
 
   Future<Project> createProject(
@@ -48,6 +68,25 @@ class ApiClient {
     );
     _ensureSuccess(response);
     return Project.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/educations/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(education.toJson()),
+    );
+    _ensureSuccess(response);
+    return Education.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   Future<String> obtainToken(String username, String password) async {

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
@@ -71,6 +72,13 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute<void>(
                 builder: (context) => const EducationFormPage(),
+              ),
+            );
+          } else if (item.name == 'Lihat Edukasi') {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (context) => const EducationListScreen(),
               ),
             );
           }
